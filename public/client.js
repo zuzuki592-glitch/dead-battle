@@ -206,37 +206,65 @@ function renderGame(state, me) {
     document.getElementById('my-resources').innerHTML = '<span>👁️ Режим Наблюдателя (Хост)</span>';
   }
 
-  // Отрисовка графической SVG-карты с морем, континентами и границами
+   // Отрисовка реалистичной географической SVG-карты с береговой линией и границами
   const svg = document.getElementById('world-svg-map');
   const mapObj = state.availableMaps.find(m => m.id === state.selectedMapId) || state.availableMaps[0];
-  document.getElementById('map-title-legend').textContent = `🗺️ ${mapObj.name} — нажмите на любой регион на карте`;
+  document.getElementById('map-title-legend').textContent = `🗺️ ${mapObj.name} — нажмите на регион для управления или атаки`;
 
-  let svgHtml = `<defs><pattern id="seaGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#102542" stroke-width="1"/></pattern></defs><rect width="1200" height="720" fill="url(#seaGrid)" />`;
+  let svgHtml = `
+    <defs>
+      <radialGradient id="oceanGrad" cx="50%" cy="50%" r="70%">
+        <stop offset="0%" stop-color="#0f294a" />
+        <stop offset="100%" stop-color="#06101e" />
+      </radialGradient>
+      <pattern id="seaGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+        <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#163863" stroke-width="0.7" opacity="0.5"/>
+      </pattern>
+      <filter id="coastGlow" x="-10%" y="-10%" width="120%" height="120%">
+        <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#38bdf8" flood-opacity="0.45"/>
+      </filter>
+    </defs>
+    <rect width="1200" height="720" fill="url(#oceanGrad)" />
+    <rect width="1200" height="720" fill="url(#seaGrid)" />
+  `;
 
+  // Слой 1: Береговая линия (подсветка мелководья вокруг материка)
+  svgHtml += `<g filter="url(#coastGlow)">`;
+  Object.values(state.regions).forEach(reg => {
+    svgHtml += `<polygon points="${reg.polygon}" fill="#1e3a5f" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round" />`;
+  });
+  svgHtml += `</g>`;
+
+  // Слой 2: Сами территории регионов и внутренние границы
   Object.values(state.regions).forEach(reg => {
     const owner = state.nations[reg.ownerCountryId];
     const isSelected = selectedRegionId === reg.id;
     const armyCount = Object.values(reg.army || {}).reduce((a, b) => a + b, 0);
-    const strokeCol = isSelected ? '#ffd166' : '#0d1117';
-    const strokeW = isSelected ? 4 : 2;
+    const strokeCol = isSelected ? '#ffd166' : 'rgba(13, 17, 23, 0.75)';
+    const strokeW = isSelected ? 3.5 : 1.5;
 
     svgHtml += `<g class="svg-region" data-reg="${reg.id}" style="cursor:pointer;">
-      <polygon points="${reg.polygon}" fill="${owner ? owner.color : '#444'}" fill-opacity="0.82" stroke="${strokeCol}" stroke-width="${strokeW}" />
-      ${reg.hasRiver ? `<circle cx="${reg.cx - 32}" cy="${reg.cy - 18}" r="4" fill="#38bdf8" />` : ''}
-      <text x="${reg.cx}" y="${reg.cy - 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold" style="text-shadow:1px 1px 2px #000;">${reg.initialCapitalOf ? '⭐' : (reg.hasCity ? '🏙️' : '')} ${reg.name}</text>
-      <text x="${reg.cx}" y="${reg.cy + 13}" text-anchor="middle" fill="#f8fafc" font-size="11" style="text-shadow:1px 1px 2px #000;">⚔️ ${armyCount} ${reg.fortification ? '🛡️' : ''}</text>
+      <polygon points="${reg.polygon}" fill="${owner ? owner.color : '#444'}" fill-opacity="0.88" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round" />
+      ${reg.hasRiver ? `<path d="M ${reg.cx - 38} ${reg.cy - 22} Q ${reg.cx - 18} ${reg.cy - 5}, ${reg.cx - 28} ${reg.cy + 18}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />` : ''}
+      <text x="${reg.cx}" y="${reg.cy - 5}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold" style="text-shadow:1px 1px 2px #000;">${reg.initialCapitalOf ? '⭐' : (reg.hasCity ? '🏙️' : '')} ${reg.name}</text>
+      <text x="${reg.cx}" y="${reg.cy + 12}" text-anchor="middle" fill="#f8fafc" font-size="11" style="text-shadow:1px 1px 2px #000;">⚔️ ${armyCount} ${reg.fortification ? '🛡️' : ''}</text>
     </g>`;
   });
 
-  // Подписи названий держав поверх их столиц
+  // Слой 3: Государственные границы и названия держав
   Object.values(state.nations).forEach(n => {
     const cap = Object.values(state.regions).find(r => r.initialCapitalOf === n.id);
     if (cap) {
-      svgHtml += `<text x="${cap.cx + 55}" y="${cap.cy - 28}" text-anchor="middle" fill="#ffd166" font-size="12" font-weight="bold" style="text-shadow:1px 1px 3px #000;">${n.ownerAvatar} ${n.name}</text>`;
+      svgHtml += `<g style="pointer-events:none;">
+        <rect x="${cap.cx - 20}" y="${cap.cy - 38}" width="150" height="18" rx="4" fill="rgba(13,17,23,0.75)" />
+        <text x="${cap.cx + 55}" y="${cap.cy - 25}" text-anchor="middle" fill="#ffd166" font-size="11" font-weight="bold">${n.ownerAvatar} ${n.name}</text>
+      </g>`;
     }
   });
 
   svg.innerHTML = svgHtml;
+ 
+  
   svg.querySelectorAll('.svg-region').forEach(el => {
     el.onclick = () => {
       const regId = el.getAttribute('data-reg');
