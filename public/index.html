@@ -8,17 +8,14 @@
   <script src="/socket.io/socket.io.js"></script>
 </head>
 <body>
-  <!-- ЭКРАН 1: ВХОД И СОЗДАНИЕ КОМНАТЫ -->
   <div id="screen-auth" class="screen active">
     <div class="auth-card">
       <h1>☠️ DEAD BATTLE</h1>
       <p class="subtitle">Глобальная военно-политическая стратегия</p>
-
       <div class="form-group">
         <label>Твой никнейм:</label>
         <input type="text" id="input-nick" placeholder="Введите имя правителя..." maxlength="20" />
       </div>
-
       <div class="form-group">
         <label>Выбери аватарку:</label>
         <div class="avatar-picker" id="avatar-picker">
@@ -32,75 +29,62 @@
           <button type="button" class="av-btn" data-av="💀">💀</button>
         </div>
       </div>
-
       <div id="create-options">
         <div class="form-group">
-          <label>Количество игроков (карта):</label>
+          <label>Количество игроков (по 2 карты на выбор):</label>
           <select id="select-size">
-            <option value="6">6 игроков</option>
-            <option value="8">8 игроков</option>
-            <option value="10">10 игроков</option>
-            <option value="12">12 игроков (Полный мир)</option>
+            <option value="6">6 игроков (2 карты)</option>
+            <option value="8">8 игроков (2 карты)</option>
+            <option value="10">10 игроков (2 карты)</option>
+            <option value="12">12 игроков (2 карты)</option>
           </select>
         </div>
-
         <div class="form-group">
           <label>Режим ходов:</label>
           <select id="select-mode">
-            <option value="sequential">По очереди (классика)</option>
-            <option value="parallel">Параллельно (все ходят сразу)</option>
+            <option value="sequential">По очереди</option>
+            <option value="parallel">Параллельно</option>
           </select>
         </div>
-
         <div class="form-group checkbox-row">
           <input type="checkbox" id="check-host-plays" checked />
-          <label for="check-host-plays">Я (Хост) тоже играю за страну (снять галочку = режим Наблюдателя)</label>
+          <label for="check-host-plays">Я (Хост) играю за страну (снять = Наблюдатель)</label>
         </div>
-
         <button id="btn-create-room" class="btn primary full">Создать комнату и получить ссылку</button>
       </div>
-
       <div id="join-options" style="display:none;">
-        <p class="info-banner">Вы перешли по приглашению в комнату <strong id="join-room-code"></strong></p>
+        <p class="info-banner">Приглашение в комнату <strong id="join-room-code"></strong></p>
         <button id="btn-join-room" class="btn primary full">Войти в лобби</button>
       </div>
-
-      <button id="btn-open-tutorial-start" class="btn secondary full" style="margin-top:10px;">📖 Быстрое обучение (для новичков)</button>
+      <button id="btn-open-tutorial-start" class="btn secondary full" style="margin-top:10px;">📖 Быстрое обучение</button>
     </div>
   </div>
 
-  <!-- ЭКРАН 2: ЛОББИ -->
   <div id="screen-lobby" class="screen">
     <div class="lobby-container">
       <div class="lobby-header">
         <h2>Комната: <span id="lobby-room-id"></span></h2>
-        <button id="btn-copy-link" class="btn accent">🔗 Скопировать ссылку для друзей</button>
+        <button id="btn-copy-link" class="btn accent">🔗 Скопировать ссылку</button>
       </div>
-
       <div class="lobby-grid">
         <div class="panel">
           <h3>🗺️ Голосование за карту</h3>
           <div id="map-votes-list"></div>
         </div>
-
         <div class="panel">
           <h3>👥 Участники лобби</h3>
           <div id="lobby-players-list"></div>
         </div>
       </div>
-
       <div class="panel">
-        <h3>🏴 Выберите державу (у каждой свои плюсы и минусы)</h3>
+        <h3>🏴 Выберите державу</h3>
         <div id="lobby-countries-grid" class="countries-grid"></div>
       </div>
-
       <div id="host-lobby-controls" style="display:none; margin-top:15px;">
         <button id="btn-start-game" class="btn primary full">🚀 НАЧАТЬ DEAD BATTLE</button>
       </div>
     </div>
   </div>
-
-  <!-- ЭКРАН 3: ИГРА -->
   <div id="screen-game" class="screen">
     <header class="top-bar">
       <div class="top-info">
@@ -122,48 +106,49 @@
     </header>
 
     <main class="game-layout">
-      <!-- КАРТА РЕГИОНОВ -->
       <section class="map-area">
-        <div class="map-legend">Нажмите на любую страну или регион на карте для управления, разведки или атаки</div>
-        <div id="world-map-grid" class="world-map-grid"></div>
+        <div class="map-legend" id="map-title-legend">🗺️ Интерактивная карта мира (нажмите на любой регион)</div>
+        <div style="overflow-x:auto; background:#091526; border-radius:8px; border:1px solid #1f3a5f;">
+          <svg id="world-svg-map" viewBox="0 0 1200 720" style="width:100%; min-width:650px; height:auto; display:block;"></svg>
+        </div>
       </section>
 
-      <!-- ПРАВАЯ ПАНЕЛЬ: ИНСПЕКТОР И ЧАТЫ -->
       <aside class="side-panel">
         <div class="tabs">
-          <button class="tab-btn active" data-tab="tab-inspector">🔍 Регион / Страна</button>
-          <button class="tab-btn" data-tab="tab-economy">🏭 Казна и Наука</button>
-          <button class="tab-btn" data-tab="tab-chat">💬 Эфир и Почта</button>
+          <button class="tab-btn active" data-tab="tab-inspector">🔍 Регион</button>
+          <button class="tab-btn" data-tab="tab-economy">🏭 Казна и Союз</button>
+          <button class="tab-btn" data-tab="tab-chat">💬 Эфир и Чат</button>
         </div>
 
-        <!-- Вкладка 1: Инспектор выбранного региона и страны -->
         <div id="tab-inspector" class="tab-content active">
-          <div id="inspector-content">
-            <p class="muted">Кликните по любому региону на карте слева, чтобы увидеть правителя, войны, постройки, армию и доступные действия.</p>
-          </div>
+          <div id="inspector-content"><p class="muted">Нажмите на любую область на карте слева.</p></div>
         </div>
 
-        <!-- Вкладка 2: Обмен ДК и Бунт -->
         <div id="tab-economy" class="tab-content">
           <h4>💱 Обмен Деадкоинов (ДК)</h4>
-          <p class="muted">Переводите ДК в очки для найма войск, науки и дипломатии:</p>
           <div class="action-row">
             <button class="btn small" onclick="convertRes('vm', 5)">+5 ВМ</button>
             <button class="btn small" onclick="convertRes('sci', 5)">+5 Науки</button>
             <button class="btn small" onclick="convertRes('dip', 5)">+5 Дип.</button>
           </div>
-          <hr />
-          <h4>🔥 Стабильность и Бунт</h4>
-          <p class="muted">Каждый ход бунт растёт на 1 планку. На 6-й планке начнётся восстание!</p>
-          <button class="btn warn full" onclick="lowerRiot()">Успокоить народ / Подавить бунт</button>
+          <button class="btn warn small full" onclick="lowerRiot()">Успокоить народ / Подавить бунт</button>
+          <hr style="border-color:#30363d; margin:10px 0;" />
+          <h4>☢️ Ядерная программа и Био-лаб</h4>
+          <div class="action-row">
+            <button class="btn small warn" onclick="nukeStep()">Этап ядерки (6000 ДК + 30 Н)</button>
+            <button class="btn small secondary" onclick="virusCure()">Вакцина от вируса (50 Н)</button>
+          </div>
+          <hr style="border-color:#30363d; margin:10px 0;" />
+          <h4>🤝 Союзы и Альянсы</h4>
+          <div id="alliances-panel"></div>
         </div>
 
-        <!-- Вкладка 3: Общий канал и Личные письма -->
         <div id="tab-chat" class="tab-content">
           <div class="chat-box" id="news-feed"></div>
           <div class="chat-controls">
             <select id="chat-target">
-              <option value="public">📢 В общий канал (только в свой ход)</option>
+              <option value="public">📢 В общий канал (в свой ход)</option>
+              <option value="alliance">🤝 В чат Союза (ВСЕГДА)</option>
             </select>
             <div class="chat-input-row">
               <input type="text" id="chat-input" placeholder="Сообщение..." />
@@ -175,37 +160,34 @@
     </main>
   </div>
 
-  <!-- МОДАЛКА ОБУЧЕНИЯ -->
   <div id="modal-tutorial" class="modal">
     <div class="modal-card">
-      <h3>📖 Краткое обучение: Dead Battle</h3>
+      <h3>📖 Обучение: Dead Battle</h3>
       <ul class="tutorial-list">
-        <li><b>1. Ходы и Связь:</b> Строить, нанимать войска, писать в общий канал и отправлять письма можно <b>только в свой ход</b> (кроме Хоста и союзников).</li>
-        <li><b>2. Экономика (Деадкоины):</b> Города и заводы приносят ДК каждый ход. Обменивайте ДК на Военную мощь (ВМ), Науку и Дипломатию.</li>
-        <li><b>3. Война по регионам:</b> Сначала объявите войну (вкладка дипломатии при клике на врага), затем атакуйте соседние регионы. Реки (-25%) и укрепления (-15%) помогают обороне.</li>
-        <li><b>4. Бунты:</b> Следите за шкалой бунта вверху экрана — если она дойдёт до максимума и продержится 3 хода, ваша держава развалится.</li>
-        <li><b>5. Победа:</b> Захватите все столицы мира или возьмите под контроль 85% всех регионов карты!</li>
+        <li><b>1. Карта и Регионы:</b> Нажимайте на любую территорию на карте, чтобы увидеть правителя, армию, реку или город.</li>
+        <li><b>2. Ходы и Связь:</b> Писать в общий канал и личные письма можно только в свой ход. <b>Чат Союза</b> работает всегда, даже в чужой ход!</li>
+        <li><b>3. Война и Ядерка:</b> Объявите войну, перебрасывайте войска между своими регионами и атакуйте соседей.</li>
+        <li><b>4. Победа:</b> Захватите все столицы или 85% всех регионов карты!</li>
       </ul>
-      <button class="btn primary full" onclick="closeModal('modal-tutorial')">Всё понятно, в бой!</button>
+      <button class="btn primary full" onclick="closeModal('modal-tutorial')">Понятно, в бой!</button>
     </div>
   </div>
 
-  <!-- МОДАЛКА ПАНЕЛИ ХОСТА -->
   <div id="modal-host" class="modal">
     <div class="modal-card">
       <h3>👑 Панель управления Хоста</h3>
-      <button class="btn warn full" onclick="hostCmd('skip_turn')">⏩ Принудительно пропустить текущий ход</button>
+      <button class="btn warn full" onclick="hostCmd('skip_turn')">⏩ Пропустить текущий ход</button>
       <div class="form-group" style="margin-top:12px;">
-        <label>Наложить ограничение/условие на страну:</label>
+        <label>Наложить ограничение на страну:</label>
         <select id="host-country-select"></select>
-        <input type="text" id="host-restriction-text" placeholder="Например: Запрет на ракеты 2 круга" style="margin-top:5px;" />
-        <button class="btn small primary" style="margin-top:5px;" onclick="hostAddRestriction()">Наложить условие</button>
+        <input type="text" id="host-restriction-text" placeholder="Условие..." style="margin-top:5px;" />
+        <button class="btn small primary" style="margin-top:5px;" onclick="hostAddRestriction()">Наложить</button>
       </div>
       <div class="form-group" style="margin-top:12px;">
-        <label>Выгнать игрока из комнаты:</label>
+        <label>Выгнать игрока:</label>
         <div id="host-players-kick-list"></div>
       </div>
-      <button class="btn secondary full" style="margin-top:12px;" onclick="closeModal('modal-host')">Закрыть панель</button>
+      <button class="btn secondary full" style="margin-top:12px;" onclick="closeModal('modal-host')">Закрыть</button>
     </div>
   </div>
 
