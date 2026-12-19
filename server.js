@@ -10,50 +10,51 @@ const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
 
 const COUNTRIES = [
-  { id: 'hizervia', name: 'Пепельная Конфедерация', color: '#8d99ae', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 100, warCost: 2000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Дешёвая дипломатия (100 ДК = 1 Д)', malusText: 'Потеря 2000 ДК за ход в войне вместо 1000 ДК' },
-  { id: 'falgots', name: 'Аметистовый Легион', color: '#9b5de5', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 100, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: false, slots: 10, cityBuildCost: 8000, bonusText: 'Дешёвая военная мощь (100 ДК = 1 ВМ)', malusText: 'Запрещено вступать в союзы' },
-  { id: 'devasi', name: 'Лазурная Талассократия', color: '#0077b6', startDk: 6000, cityInc: 2000, factoryInc: 200, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Города приносят 2000 ДК вместо 1500 ДК', malusText: 'Заводы приносят 200 ДК вместо 300 ДК' },
-  { id: 'ivild', name: 'Обсидиановая Орда', color: '#343a40', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 200, warCost: 0, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, nukeStepCost: 10000, bonusText: 'Не теряет ДК пассивно во время войны', malusText: 'Этапы ядерной программы стоят 10 000 ДК вместо 6 000' },
-  { id: 'riforia', name: 'Золотой Синдикат', color: '#e9c46a', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 2, canAlly: true, slots: 10, cityBuildCost: 8000, fastMove: true, bonusText: 'Перемещение войск по своей стране в 2 раза быстрее', malusText: 'Бунт растёт на 2 планки за ход' },
-  { id: 'kvincia', name: 'Терракотовая Империя', color: '#bc6c25', startDk: 4000, cityInc: 1000, factoryInc: 400, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Заводы приносят 400 ДК вместо 300 ДК', malusText: 'Доход городов снижен с 1500 до 1000 ДК' },
-  { id: 'amnestis', name: 'Янтарный Архипелаг', color: '#f77f00', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 300, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, fishInc: 500, bonusText: 'Рыбацкие суда приносят 500 ДК вместо 400 ДК', malusText: 'Наука дороже (300 ДК = 1 Н)' },
-  { id: 'enistomia', name: 'Изумрудный Протекторат', color: '#2a9d8f', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 0, canAlly: true, slots: 10, cityBuildCost: 8000, tradeMult: 0.5, bonusText: 'Бунт не поднимается пассивно', malusText: 'Прибыль от торговли снижена вдвое' },
-  { id: 'cestilia', name: 'Алый Доминион', color: '#e63946', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 300, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, freeWar: true, bonusText: 'Объявление войны бесплатно и без роста бунта', malusText: 'Дипломатия дороже (300 ДК = 1 Д)' },
-  { id: 'miyandia', name: 'Солнечный Гегемонат', color: '#ffd166', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 100, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, cantBreakTreaty: true, bonusText: 'Дешёвая наука (100 ДК = 1 Н)', malusText: 'Нельзя разрывать или нарушать договоры' },
-  { id: 'overgelb', name: 'Багряный Торговый Союз', color: '#800f2f', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 300, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, tradeMult: 2, bonusText: 'Прибыль от торговли увеличена вдвое', malusText: 'Военная мощь дороже (300 ДК = 1 ВМ)' },
-  { id: 'andekor', name: 'Белоснежная Цитадель', color: '#f8f9fa', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 20, cityBuildCost: 13000, bonusText: 'В городах изначально 20 ячеек застройки', malusText: 'Основание нового города стоит 13 000 ДК' }
+  { id: 'hizervia', name: 'Пепельная Конфедерация', color: '#6c757d', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 100, warCost: 2000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Дешёвая дипломатия (100 ДК = 1 Д)', malusText: 'Потеря 2000 ДК за ход в войне' },
+  { id: 'falgots', name: 'Аметистовый Легион', color: '#8338ec', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 100, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: false, slots: 10, cityBuildCost: 8000, bonusText: 'Дешёвая военная мощь (100 ДК = 1 ВМ)', malusText: 'Запрещено вступать в союзы' },
+  { id: 'devasi', name: 'Лазурная Талассократия', color: '#0077b6', startDk: 6000, cityInc: 2000, factoryInc: 200, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Города приносят 2000 ДК/ход', malusText: 'Заводы приносят 200 ДК/ход' },
+  { id: 'ivild', name: 'Обсидиановая Орда', color: '#343a40', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 200, warCost: 0, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, nukeStepCost: 10000, bonusText: 'Не теряет ДК пассивно в войне', malusText: 'Этапы ядерки стоят 10 000 ДК' },
+  { id: 'riforia', name: 'Золотой Синдикат', color: '#d4a373', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 2, canAlly: true, slots: 10, cityBuildCost: 8000, fastMove: true, bonusText: 'Переброска войск в 2 раза быстрее', malusText: 'Бунт растёт на 2 планки за ход' },
+  { id: 'kvincia', name: 'Терракотовая Империя', color: '#bc6c25', startDk: 4000, cityInc: 1000, factoryInc: 400, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Заводы приносят 400 ДК/ход', malusText: 'Доход городов снижен до 1000 ДК' },
+  { id: 'amnestis', name: 'Янтарный Архипелаг', color: '#fb8500', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 300, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Морской бонус к торговле и флоту', malusText: 'Наука дороже (300 ДК = 1 Н)' },
+  { id: 'enistomia', name: 'Изумрудный Протекторат', color: '#2a9d8f', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 0, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Бунт не растёт пассивно', malusText: 'Прибыль от торговли снижена вдвое' },
+  { id: 'cestilia', name: 'Алый Доминион', color: '#d90429', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 300, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, freeWar: true, bonusText: 'Объявление войны бесплатно и без бунта', malusText: 'Дипломатия дороже (300 ДК = 1 Д)' },
+  { id: 'miyandia', name: 'Солнечный Гегемонат', color: '#e9c46a', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 100, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Дешёвая наука (100 ДК = 1 Н)', malusText: 'Нельзя разрывать договоры' },
+  { id: 'overgelb', name: 'Багряный Торговый Союз', color: '#9b2226', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 300, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 10, cityBuildCost: 8000, bonusText: 'Двойная прибыль от сделок', malusText: 'Военная мощь дороже (300 ДК = 1 ВМ)' },
+  { id: 'andekor', name: 'Белоснежная Цитадель', color: '#adb5bd', startDk: 5000, cityInc: 1500, factoryInc: 300, sciCost: 200, milCost: 200, dipCost: 200, warCost: 1000, riotStep: 1, canAlly: true, slots: 20, cityBuildCost: 13000, bonusText: 'В городах 20 ячеек застройки', malusText: 'Новый город стоит 13 000 ДК' }
 ];
 
 const UNITS = {
-  rifle: { name: 'Стрелки', cat: 'infantry', costVm: 1, atk: 1, def: 2, armor: 0, pierce: 0 },
-  mg: { name: 'Пулемётчики', cat: 'infantry', costVm: 1, atk: 1, def: 3, armor: 0, pierce: 0 },
-  rpg: { name: 'Отряд РПГ', cat: 'infantry', costVm: 1, atk: 1, def: 1, armor: 0, pierce: 2 },
-  tank: { name: 'Танки ОБТ', cat: 'armor', costVm: 3, atk: 3, def: 3, armor: 3, pierce: 2 },
-  mech: { name: 'Мотопехота', cat: 'armor', costVm: 2, atk: 2, def: 2, armor: 1, pierce: 1 },
-  atgm: { name: 'Отряд ПТРК', cat: 'armor', costVm: 2, atk: 1, def: 1, armor: 1, pierce: 10 },
-  heli: { name: 'Вертолёты', cat: 'air', costVm: 1, atk: 3, def: 3, armor: 0, pierce: 0 },
-  fighter: { name: 'Истребители', cat: 'air', costVm: 2, atk: 3, def: 3, armor: 0, pierce: 0 },
-  attacker: { name: 'Штурмовики', cat: 'air', costVm: 2, atk: 4, def: 4, armor: 0, pierce: 0 },
-  bomber: { name: 'Бомбардировщики', cat: 'air', costVm: 3, atk: 1, def: 1, armor: 0, pierce: 0 },
-  sub: { name: 'Подлодки', cat: 'navy', costVm: 2, atk: 4, def: 4, armor: 0, pierce: 0 },
-  frigate: { name: 'Фрегаты', cat: 'navy', costVm: 3, atk: 5, def: 5, armor: 0, pierce: 0 },
-  destroyer: { name: 'Эсминцы', cat: 'navy', costVm: 4, atk: 9, def: 9, armor: 0, pierce: 0 },
-  cruiser: { name: 'Крейсеры', cat: 'navy', costVm: 5, atk: 11, def: 11, armor: 0, pierce: 0 }
+  rifle: { name: 'Стрелки', costVm: 1, atk: 1, def: 2, armor: 0, pierce: 0 },
+  mg: { name: 'Пулемётчики', costVm: 1, atk: 1, def: 3, armor: 0, pierce: 0 },
+  rpg: { name: 'Отряд РПГ', costVm: 1, atk: 1, def: 1, armor: 0, pierce: 2 },
+  tank: { name: 'Танки ОБТ', costVm: 3, atk: 3, def: 3, armor: 3, pierce: 2 },
+  mech: { name: 'Мотопехота', costVm: 2, atk: 2, def: 2, armor: 1, pierce: 1 },
+  atgm: { name: 'Отряд ПТРК', costVm: 2, atk: 1, def: 1, armor: 1, pierce: 10 },
+  heli: { name: 'Вертолёты', costVm: 1, atk: 3, def: 3, armor: 0, pierce: 0 },
+  fighter: { name: 'Истребители', costVm: 2, atk: 3, def: 3, armor: 0, pierce: 0 },
+  attacker: { name: 'Штурмовики', costVm: 2, atk: 4, def: 4, armor: 0, pierce: 0 },
+  sub: { name: 'Подлодки', costVm: 2, atk: 4, def: 4, armor: 0, pierce: 0 },
+  destroyer: { name: 'Эсминцы', costVm: 4, atk: 9, def: 9, armor: 0, pierce: 0 }
 };
 
+// По 2 уникальные карты для 6, 8, 10 и 12 игроков с типами ландшафта
 const MAPS = {
   6: [
-    { id: 'shattered_6', name: 'Континент Аргордис (6)', countries: ['hizervia', 'falgots', 'devasi', 'ivild', 'riforia', 'kvincia'] },
-    { id: 'minsachis_6', name: 'Континент Минсачис (6)', countries: ['amnestis', 'enistomia', 'cestilia', 'miyandia', 'overgelb', 'andekor'] }
+    { id: 'argordis_6', name: 'Континент Аргордис (6)', theme: 'continent', countries: ['hizervia', 'falgots', 'devasi', 'ivild', 'riforia', 'kvincia'] },
+    { id: 'minsachis_6', name: 'Архипелаг Минсачис (6)', theme: 'archipelago', countries: ['amnestis', 'enistomia', 'cestilia', 'miyandia', 'overgelb', 'andekor'] }
   ],
   8: [
-    { id: 'great_ring_8', name: 'Великое Кольцо (8)', countries: ['hizervia', 'falgots', 'devasi', 'ivild', 'riforia', 'kvincia', 'amnestis', 'enistomia'] }
+    { id: 'great_ring_8', name: 'Великое Кольцо (8)', theme: 'ring', countries: ['hizervia', 'falgots', 'devasi', 'ivild', 'riforia', 'kvincia', 'amnestis', 'enistomia'] },
+    { id: 'shattered_empire_8', name: 'Расколотая Империя (8)', theme: 'continent', countries: ['cestilia', 'miyandia', 'overgelb', 'andekor', 'devasi', 'ivild', 'falgots', 'kvincia'] }
   ],
   10: [
-    { id: 'imperial_10', name: 'Имперские Земли (10)', countries: ['hizervia', 'falgots', 'devasi', 'ivild', 'riforia', 'kvincia', 'amnestis', 'enistomia', 'cestilia', 'miyandia'] }
+    { id: 'imperial_10', name: 'Имперские Земли (10)', theme: 'continent', countries: ['hizervia', 'falgots', 'devasi', 'ivild', 'riforia', 'kvincia', 'amnestis', 'enistomia', 'cestilia', 'miyandia'] },
+    { id: 'two_oceans_10', name: 'Война Двух Океанов (10)', theme: 'archipelago', countries: ['overgelb', 'andekor', 'devasi', 'ivild', 'riforia', 'kvincia', 'amnestis', 'enistomia', 'cestilia', 'miyandia'] }
   ],
   12: [
-    { id: 'dead_world_12', name: 'Мир Dead Battle: Современность (12)', countries: COUNTRIES.map(c => c.id) }
+    { id: 'dead_world_12', name: 'Мир Dead Battle: Пангея (12)', theme: 'continent', countries: COUNTRIES.map(c => c.id) },
+    { id: 'apocalypse_12', name: 'Апокалипсис 12 Держав (12)', theme: 'ring', countries: [...COUNTRIES.map(c => c.id)].reverse() }
   ]
 };
 
@@ -63,20 +64,50 @@ function generateRoomId() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
-function generateRegionsForCountries(countryIds) {
+// Генерация географических координат и полигонов для SVG-карты
+function generateRegionsForMap(mapObj) {
   const regions = {};
-  countryIds.forEach((cId) => {
+  const countryIds = mapObj.countries;
+  const count = countryIds.length;
+  const cols = count <= 6 ? 3 : 4;
+  const cellW = 280;
+  const cellH = 210;
+
+  countryIds.forEach((cId, idx) => {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const baseX = 40 + col * cellW + (mapObj.theme === 'archipelago' ? (row % 2) * 20 : 0);
+    const baseY = 40 + row * cellH;
+
+    // Делим каждую страну на 4 смежных региона с живыми ломаными границами
+    const subPolys = [
+      `${baseX},${baseY} ${baseX + 125},${baseY + 8} ${baseX + 115},${baseY + 88} ${baseX + 6},${baseY + 82}`,
+      `${baseX + 125},${baseY + 8} ${baseX + 245},${baseY} ${baseX + 238},${baseY + 85} ${baseX + 115},${baseY + 88}`,
+      `${baseX + 6},${baseY + 82} ${baseX + 115},${baseY + 88} ${baseX + 122},${baseY + 172} ${baseX},${baseY + 165}`,
+      `${baseX + 115},${baseY + 88} ${baseX + 238},${baseY + 85} ${baseX + 246},${baseY + 168} ${baseX + 122},${baseY + 172}`
+    ];
+
+    const centers = [
+      { x: baseX + 62, y: baseY + 46 },
+      { x: baseX + 180, y: baseY + 46 },
+      { x: baseX + 62, y: baseY + 128 },
+      { x: baseX + 180, y: baseY + 128 }
+    ];
+
     for (let r = 0; r < 4; r++) {
       const regId = `${cId}_r${r}`;
       regions[regId] = {
         id: regId,
-        name: r === 0 ? 'Столичный округ' : `Регион ${r + 1}`,
+        name: r === 0 ? 'Столичный округ' : (r === 1 ? 'Северный край' : (r === 2 ? 'Речная долина' : 'Южный рубеж')),
         ownerCountryId: cId,
         initialCapitalOf: r === 0 ? cId : null,
         hasCity: r === 0 || r === 1,
         hasRiver: r === 2,
         fortification: false,
         pvoCount: 0,
+        polygon: subPolys[r],
+        cx: centers[r].x,
+        cy: centers[r].y,
         buildings: { factories: r === 0 ? 1 : 0, hospitals: 0, labs: 0, academies: 0, silos: 0 },
         army: r === 0 ? { rifle: 4, mg: 2, rpg: 1, tank: 1 } : { rifle: 2, mg: 1 }
       };
@@ -84,7 +115,6 @@ function generateRegionsForCountries(countryIds) {
   });
   return regions;
 }
-
 function createInitialNationState(countryDef, ownerId, ownerName, ownerAvatar) {
   return {
     ...countryDef,
@@ -104,7 +134,6 @@ function createInitialNationState(countryDef, ownerId, ownerName, ownerAvatar) {
     nukeStage: 0,
     nukeBombs: 0,
     diplomaticWins: 0,
-    declaredWarsCount: 0,
     wars: [],
     allianceId: null,
     restrictions: [],
@@ -122,6 +151,7 @@ function addNews(room, text, type = 'public') {
   room.news.push(msg);
   io.to(room.id).emit('news_update', msg);
 }
+
 io.on('connection', (socket) => {
   socket.on('create_room', ({ nickname, avatar, maxPlayers, turnMode, hostPlays }) => {
     const roomId = generateRoomId();
@@ -140,6 +170,7 @@ io.on('connection', (socket) => {
       players: {},
       nations: {},
       regions: {},
+      alliances: {},
       turnOrder: [],
       currentTurnIndex: 0,
       round: 1,
@@ -239,7 +270,7 @@ io.on('connection', (socket) => {
       );
     });
 
-    room.regions = generateRegionsForCountries(mapCountryIds);
+    room.regions = generateRegionsForMap(mapObj);
     room.turnOrder = [...mapCountryIds].sort(() => Math.random() - 0.5);
     room.currentTurnIndex = 0;
     room.status = 'playing';
@@ -247,7 +278,6 @@ io.on('connection', (socket) => {
     addNews(room, `🔥 ИГРА НАЧАЛАСЬ! Карта: ${mapObj.name}.`);
     broadcastRoomState(room);
   });
-
   socket.on('game_action', ({ roomId, action, payload }) => {
     const room = rooms[roomId];
     if (!room || room.status !== 'playing') return;
@@ -266,11 +296,6 @@ io.on('connection', (socket) => {
       if (myNation.dk < totalCost) return socket.emit('error_msg', 'Недостаточно ДК!');
       myNation.dk -= totalCost;
       myNation[target] += qty;
-      myNation.turnSpentDk += totalCost;
-      if (myNation.turnSpentDk >= 5000 && !myNation.reportedBigSpend) {
-        myNation.reportedBigSpend = true;
-        addNews(room, `💰 ${myNation.name} вложила более 5 000 ДК за ход!`);
-      }
     }
 
     if (action === 'build_in_region') {
@@ -279,17 +304,16 @@ io.on('connection', (socket) => {
       if (!reg || reg.ownerCountryId !== myNation.id) return;
 
       if (buildingType === 'new_city') {
-        if (reg.hasCity) return socket.emit('error_msg', 'Здесь уже есть город!');
-        if (myNation.dk < myNation.cityBuildCost) return socket.emit('error_msg', `Нужно ${myNation.cityBuildCost} ДК!`);
+        if (reg.hasCity || myNation.dk < myNation.cityBuildCost) return socket.emit('error_msg', 'Нельзя построить город!');
         myNation.dk -= myNation.cityBuildCost;
         reg.hasCity = true;
-        addNews(room, `🏙️ ${myNation.name} основала новый город в регионе ${reg.name}!`);
+        addNews(room, `🏙️ ${myNation.name} основала новый город (${reg.name})!`);
       } else if (buildingType === 'fortification') {
         if (myNation.dk < 1000) return socket.emit('error_msg', 'Нужно 1000 ДК!');
         myNation.dk -= 1000;
         reg.fortification = true;
       } else if (buildingType === 'pvo') {
-        if (!reg.hasCity || myNation.dk < 1000) return socket.emit('error_msg', 'ПВО строится в городе за 1000 ДК!');
+        if (!reg.hasCity || myNation.dk < 1000) return socket.emit('error_msg', 'Нужен город и 1000 ДК!');
         myNation.dk -= 1000;
         reg.pvoCount += 1;
       } else {
@@ -304,13 +328,92 @@ io.on('connection', (socket) => {
       const reg = room.regions[regionId];
       const uDef = UNITS[unitType];
       const qty = Math.max(1, Number(count) || 1);
-      if (!reg || reg.ownerCountryId !== myNation.id || !reg.hasCity || !uDef) {
-        return socket.emit('error_msg', 'Нанимать войска можно только в своих городах!');
-      }
-      const totalVm = uDef.costVm * qty;
-      if (myNation.vm < totalVm) return socket.emit('error_msg', 'Недостаточно Военной Мощи!');
-      myNation.vm -= totalVm;
+      if (!reg || reg.ownerCountryId !== myNation.id || !reg.hasCity || !uDef) return socket.emit('error_msg', 'Наём только в своих городах!');
+      if (myNation.vm < uDef.costVm * qty) return socket.emit('error_msg', 'Недостаточно ВМ!');
+      myNation.vm -= uDef.costVm * qty;
       reg.army[unitType] = (reg.army[unitType] || 0) + qty;
+    }
+
+    if (action === 'move_army') {
+      const { fromRegionId, toRegionId } = payload;
+      const fromReg = room.regions[fromRegionId];
+      const toReg = room.regions[toRegionId];
+      if (!fromReg || !toReg || fromReg.ownerCountryId !== myNation.id || toReg.ownerCountryId !== myNation.id) {
+        return socket.emit('error_msg', 'Переброска возможна только между своими регионами!');
+      }
+      for (const [uType, qty] of Object.entries(fromReg.army)) {
+        if (qty > 0) {
+          toReg.army[uType] = (toReg.army[uType] || 0) + qty;
+          fromReg.army[uType] = 0;
+        }
+      }
+    }
+
+    if (action === 'create_alliance') {
+      if (!myNation.canAlly) return socket.emit('error_msg', 'Вашей стране запрещено вступать в союзы!');
+      if (myNation.dip < 10) return socket.emit('error_msg', 'Для создания союза нужно 10 Дипломатии!');
+      myNation.dip -= 10;
+      const allyId = 'ally_' + myNation.id;
+      room.alliances[allyId] = { id: allyId, name: payload.name || `Пакт ${myNation.name}`, members: [myNation.id] };
+      myNation.allianceId = allyId;
+      addNews(room, `🤝 СОЮЗ: ${myNation.name} основала альянс «${room.alliances[allyId].name}»!`);
+    }
+
+    if (action === 'join_alliance') {
+      const { allyId } = payload;
+      if (!myNation.canAlly || !room.alliances[allyId]) return socket.emit('error_msg', 'Нельзя вступить в этот союз!');
+      myNation.allianceId = allyId;
+      if (!room.alliances[allyId].members.includes(myNation.id)) room.alliances[allyId].members.push(myNation.id);
+      addNews(room, `🤝 ${myNation.name} вступила в альянс «${room.alliances[allyId].name}»!`);
+    }
+
+    if (action === 'spy_recon') {
+      const { targetId } = payload;
+      const target = room.nations[targetId];
+      if (!target || myNation.sci < 15) return socket.emit('error_msg', 'Для разведки нужно 15 Науки!');
+      myNation.sci -= 15;
+      socket.emit('error_msg', `🕵️ РАЗВЕДКА (${target.name}): Казна ${target.dk} ДК, ВМ ${target.vm}, Наука ${target.sci}, Бунт ${target.riotLevel}/6.`);
+    }
+
+    if (action === 'virus_attack') {
+      const { targetId } = payload;
+      const target = room.nations[targetId];
+      if (!target || myNation.sci < 40) return socket.emit('error_msg', 'Для био-атаки нужно 40 Науки!');
+      myNation.sci -= 40;
+      target.infected = true;
+      io.to(target.ownerId).emit('error_msg', '☣️ ВНИМАНИЕ! В вашей стране вспыхнула эпидемия!');
+    }
+
+    if (action === 'virus_cure') {
+      if (!myNation.infected || myNation.sci < 50) return socket.emit('error_msg', 'Для вакцины нужно 50 Науки!');
+      myNation.sci -= 50;
+      myNation.infected = false;
+      addNews(room, `💉 ${myNation.name} победила эпидемию!`);
+    }
+
+    if (action === 'nuke_step') {
+      const cost = myNation.nukeStepCost || 6000;
+      if (myNation.dk < cost || myNation.sci < 30) return socket.emit('error_msg', `Нужно ${cost} ДК и 30 Науки!`);
+      myNation.dk -= cost;
+      myNation.sci -= 30;
+      myNation.nukeStage += 1;
+      if (myNation.nukeStage >= 3) {
+        myNation.nukeStage = 0;
+        myNation.nukeBombs += 1;
+        addNews(room, `☢️ ТРЕВОГА! ${myNation.name} завершила ядерную программу и создала атомную бомбу!`);
+      }
+    }
+
+    if (action === 'nuke_strike') {
+      const { toRegionId } = payload;
+      const toReg = room.regions[toRegionId];
+      if (!toReg || myNation.nukeBombs < 1) return socket.emit('error_msg', 'У вас нет готовой ядерной бомбы!');
+      myNation.nukeBombs -= 1;
+      toReg.hasCity = false;
+      toReg.army = {};
+      toReg.buildings = { factories: 0, hospitals: 0, labs: 0, academies: 0, silos: 0 };
+      addNews(room, `☢️💥 ЯДЕРНЫЙ УДАР! ${myNation.name} стёрла с лица земли регион ${toReg.name}!`);
+      checkCapitalAndVictory(room, room.nations[toReg.ownerCountryId], myNation);
     }
 
     if (action === 'declare_war') {
@@ -324,7 +427,6 @@ io.on('connection', (socket) => {
         if (!explain && myNation.id !== 'enistomia') myNation.riotLevel = Math.min(6, myNation.riotLevel + 2);
       }
       myNation.wars.push(targetId);
-      myNation.declaredWarsCount += 1;
       target.wars.push(myNation.id);
       addNews(room, `⚔️ ВОЙНА! ${myNation.name} объявила войну стране ${target.name}!`);
     }
@@ -336,39 +438,25 @@ io.on('connection', (socket) => {
       if (!fromReg || !toReg || fromReg.ownerCountryId !== myNation.id) return;
 
       const defenderNation = room.nations[toReg.ownerCountryId];
-      if (!defenderNation || !myNation.wars.includes(defenderNation.id)) {
-        return socket.emit('error_msg', 'Сначала объявите войну владельцу региона!');
-      }
+      if (!defenderNation || !myNation.wars.includes(defenderNation.id)) return socket.emit('error_msg', 'Сначала объявите войну!');
 
       let atkPower = 0, atkArmor = 0, atkPierce = 0;
       for (const [uType, qty] of Object.entries(fromReg.army)) {
         const u = UNITS[uType];
-        if (u && qty > 0) {
-          atkPower += u.atk * qty;
-          atkArmor += u.armor * qty;
-          atkPierce += u.pierce * qty;
-        }
+        if (u && qty > 0) { atkPower += u.atk * qty; atkArmor += u.armor * qty; atkPierce += u.pierce * qty; }
       }
       if (atkPower <= 0) return socket.emit('error_msg', 'В атакующем регионе нет войск!');
 
       let defPower = 0, defArmor = 0, defPierce = 0;
       for (const [uType, qty] of Object.entries(toReg.army)) {
         const u = UNITS[uType];
-        if (u && qty > 0) {
-          defPower += u.def * qty;
-          defArmor += u.armor * qty;
-          defPierce += u.pierce * qty;
-        }
+        if (u && qty > 0) { defPower += u.def * qty; defArmor += u.armor * qty; defPierce += u.pierce * qty; }
       }
 
       atkPower += Math.max(0, atkArmor - defPierce);
       defPower += Math.max(0, defArmor - atkPierce);
-
       if (toReg.hasRiver) atkPower = Math.round(atkPower * 0.75);
-      if (toReg.fortification) {
-        atkPower = Math.round(atkPower * 0.85);
-        toReg.fortification = false;
-      }
+      if (toReg.fortification) { atkPower = Math.round(atkPower * 0.85); toReg.fortification = false; }
 
       const roulette = [0.85, 0.95, 1.0, 1.1, 1.2][Math.floor(Math.random() * 5)];
       const finalAtk = Math.round(atkPower * roulette);
@@ -380,60 +468,42 @@ io.on('connection', (socket) => {
           movedArmy[uType] = Math.floor(qty * survivingRatio);
           fromReg.army[uType] = 0;
         }
-
-        const remainingForce = finalAtk - defPower;
-        if (toReg.hasCity && remainingForce < 70) {
+        if (toReg.hasCity && (finalAtk - defPower) < 70) {
           toReg.hasCity = false;
           toReg.buildings = { factories: 0, hospitals: 0, labs: 0, academies: 0, silos: 0 };
-          addNews(room, `💥 Город в регионе ${toReg.name} был разрушен при штурме силами ${myNation.name}!`);
         }
-
         toReg.ownerCountryId = myNation.id;
         toReg.army = movedArmy;
-        addNews(room, `🚩 ЗАХВАТ РЕГИОНА: ${myNation.name} (сила ${finalAtk}) захватила ${toReg.name} у ${defenderNation.name} (сила ${defPower})!`);
-
+        addNews(room, `🚩 ЗАХВАТ РЕГИОНА: ${myNation.name} (${finalAtk}) захватила ${toReg.name} у ${defenderNation.name} (${defPower})!`);
         checkCapitalAndVictory(room, defenderNation, myNation);
       } else {
-        for (const uType of Object.keys(fromReg.army)) {
-          fromReg.army[uType] = Math.floor(fromReg.army[uType] * 0.25);
-        }
+        for (const uType of Object.keys(fromReg.army)) fromReg.army[uType] = Math.floor(fromReg.army[uType] * 0.25);
         addNews(room, `🛡️ ОБОРОНА: ${defenderNation.name} отбила атаку ${myNation.name} на ${toReg.name}!`);
       }
     }
 
     if (action === 'launch_missile') {
-      const { fromRegionId, toRegionId, missileType } = payload;
+      const { fromRegionId, toRegionId } = payload;
       const fromReg = room.regions[fromRegionId];
       const toReg = room.regions[toRegionId];
-      if (!fromReg || !toReg || fromReg.ownerCountryId !== myNation.id || (fromReg.buildings.silos || 0) < 1) {
-        return socket.emit('error_msg', 'Нужна ракетная шахта в вашем городе!');
-      }
-      const specs = { small: { cost: 500, dmg: 1 }, medium: { cost: 1000, dmg: 2 }, large: { cost: 2000, dmg: 4 } };
-      const mSpec = specs[missileType];
-      if (!mSpec || myNation.dk < mSpec.cost) return socket.emit('error_msg', 'Недостаточно ДК для запуска ракеты!');
-      myNation.dk -= mSpec.cost;
-
+      if (!fromReg || !toReg || (fromReg.buildings.silos || 0) < 1) return socket.emit('error_msg', 'Нужна ракетная шахта!');
+      if (myNation.dk < 1000) return socket.emit('error_msg', 'Нужно 1000 ДК!');
+      myNation.dk -= 1000;
       if (toReg.pvoCount > 0) {
-        addNews(room, `🚀 ПВО в регионе ${toReg.name} перехватило вражескую ракету ${myNation.name}!`);
+        addNews(room, `🚀 ПВО в регионе ${toReg.name} сбило ракету ${myNation.name}!`);
       } else {
-        toReg.buildings.factories = Math.max(0, (toReg.buildings.factories || 0) - mSpec.dmg);
-        addNews(room, `💥 РАКЕТНЫЙ УДАР! ${myNation.name} нанесла удар по ${toReg.name} и уничтожила инфраструктуру!`);
+        toReg.buildings.factories = Math.max(0, (toReg.buildings.factories || 0) - 2);
+        addNews(room, `💥 РАКЕТНЫЙ УДАР! ${myNation.name} поразила ${toReg.name}!`);
       }
     }
 
     if (action === 'lower_riot') {
       if (myNation.inRiot) {
-        if (myNation.vm < 50) return socket.emit('error_msg', 'Для подавления бунта нужно 50 ВМ!');
-        myNation.vm -= 50;
-        myNation.inRiot = false;
-        myNation.riotLevel = 1;
-        addNews(room, `🛡️ ${myNation.name} подавила бунт!`);
+        if (myNation.vm < 50) return socket.emit('error_msg', 'Нужно 50 ВМ!');
+        myNation.vm -= 50; myNation.inRiot = false; myNation.riotLevel = 1;
       } else {
-        const myCities = Object.values(room.regions).filter(r => r.ownerCountryId === myNation.id && r.hasCity).length;
-        const cost = Math.max(500, Math.round(myCities * myNation.cityInc * 0.25));
-        if (myNation.dk < cost || myNation.riotLevel <= 0) return socket.emit('error_msg', `Нужно ${cost} ДК!`);
-        myNation.dk -= cost;
-        myNation.riotLevel -= 1;
+        if (myNation.dk < 1000 || myNation.riotLevel <= 0) return socket.emit('error_msg', 'Нужно 1000 ДК!');
+        myNation.dk -= 1000; myNation.riotLevel -= 1;
       }
     }
 
@@ -450,7 +520,6 @@ io.on('connection', (socket) => {
       const currentCountryId = room.turnOrder[room.currentTurnIndex];
       if (player.countryId !== currentCountryId) return;
       processEndOfNationTurn(room, room.nations[currentCountryId]);
-
       room.currentTurnIndex++;
       if (room.currentTurnIndex >= room.turnOrder.length) {
         room.currentTurnIndex = 0;
@@ -463,16 +532,14 @@ io.on('connection', (socket) => {
       player.ready = true;
       const activePlayers = Object.values(room.players).filter(p => !p.isSpectator);
       if (activePlayers.every(p => p.ready)) {
-        activePlayers.forEach(p => {
-          p.ready = false;
-          if (room.nations[p.countryId]) processEndOfNationTurn(room, room.nations[p.countryId]);
-        });
+        activePlayers.forEach(p => { p.ready = false; if (room.nations[p.countryId]) processEndOfNationTurn(room, room.nations[p.countryId]); });
         room.round++;
         addNews(room, `🔄 Все правители завершили ход! Начинается круг ${room.round}.`);
       }
     }
     broadcastRoomState(room);
   });
+
   socket.on('send_chat', ({ roomId, channel, targetId, text }) => {
     const room = rooms[roomId];
     const player = room?.players[socket.id];
@@ -481,6 +548,21 @@ io.on('connection', (socket) => {
     const myNation = room.nations[player.countryId];
     const isMyTurn = room.status === 'lobby' || room.turnMode === 'parallel' || (myNation && room.turnOrder[room.currentTurnIndex] === myNation.id);
     const isHost = player.isHost;
+
+    if (channel === 'alliance') {
+      if (!myNation || !myNation.allianceId) return socket.emit('error_msg', 'Вы не состоите в союзе!');
+      const ally = room.alliances[myNation.allianceId];
+      ally.members.forEach(mId => {
+        const memberNation = room.nations[mId];
+        if (memberNation && memberNation.ownerId !== 'BOT') {
+          io.to(memberNation.ownerId).emit('alliance_message', {
+            fromName: `${myNation.ownerAvatar} ${myNation.name}`,
+            text: text.trim()
+          });
+        }
+      });
+      return;
+    }
 
     if (channel === 'public') {
       if (!isMyTurn && !isHost) return socket.emit('error_msg', 'Писать в общий канал можно только в свой ход!');
@@ -502,7 +584,6 @@ io.on('connection', (socket) => {
   socket.on('host_command', ({ roomId, command, targetPlayerId, targetCountryId, value }) => {
     const room = rooms[roomId];
     if (!room || room.hostId !== socket.id) return;
-
     if (command === 'kick' && targetPlayerId && targetPlayerId !== socket.id) {
       io.to(targetPlayerId).emit('kicked');
       delete room.players[targetPlayerId];
@@ -521,6 +602,7 @@ io.on('connection', (socket) => {
 });
 
 function checkCapitalAndVictory(room, defenderNation, attackerNation) {
+  if (!defenderNation || !attackerNation) return;
   const allRegs = Object.values(room.regions);
   const defRegs = allRegs.filter(r => r.ownerCountryId === defenderNation.id);
   const defCapital = allRegs.find(r => r.initialCapitalOf === defenderNation.id);
@@ -528,32 +610,26 @@ function checkCapitalAndVictory(room, defenderNation, attackerNation) {
   if (defRegs.length <= 1 || (defCapital && defCapital.ownerCountryId !== defenderNation.id && defRegs.length <= 2)) {
     defenderNation.alive = false;
     defRegs.forEach(r => { r.ownerCountryId = attackerNation.id; });
-    addNews(room, `🏳️ КАПИТУЛЯЦИЯ! ${defenderNation.name} пала и полностью аннексирована державой ${attackerNation.name}!`);
+    addNews(room, `🏳️ КАПИТУЛЯЦИЯ! ${defenderNation.name} пала и аннексирована державой ${attackerNation.name}!`);
   }
 
   const atkRegs = allRegs.filter(r => r.ownerCountryId === attackerNation.id);
   const allCapitals = allRegs.filter(r => r.initialCapitalOf !== null);
-  const ownsAllCapitals = allCapitals.every(c => c.ownerCountryId === attackerNation.id);
-  const controlPercent = atkRegs.length / allRegs.length;
-
-  if (ownsAllCapitals || controlPercent >= 0.85) {
+  if (allCapitals.every(c => c.ownerCountryId === attackerNation.id) || (atkRegs.length / allRegs.length) >= 0.85) {
     room.status = 'finished';
-    const reason = ownsAllCapitals ? 'захват всех столиц мира' : 'контроль 85% территории мира';
-    addNews(room, `👑 ПОБЕДА В DEAD BATTLE! ${attackerNation.name} (${attackerNation.ownerName}) одержала победу (${reason})!`);
+    addNews(room, `👑 ПОБЕДА В DEAD BATTLE! ${attackerNation.name} (${attackerNation.ownerName}) одержала абсолютную победу!`);
   }
 }
 
 function processEndOfNationTurn(room, nation) {
   if (!nation || !nation.alive) return;
-  nation.reportedBigSpend = false;
-  nation.turnSpentDk = 0;
-
   const myRegions = Object.values(room.regions).filter(r => r.ownerCountryId === nation.id);
   const citiesCount = myRegions.filter(r => r.hasCity).length;
   const factoriesCount = myRegions.reduce((sum, r) => sum + (r.buildings.factories || 0), 0);
 
   let income = citiesCount * nation.cityInc + factoriesCount * nation.factoryInc;
   if (nation.wars.length > 0) income -= nation.warCost * nation.wars.length;
+  if (nation.infected) { income -= 1500; nation.vm -= 10; }
   nation.dk += income;
 
   if (nation.id !== 'enistomia') {
@@ -561,13 +637,11 @@ function processEndOfNationTurn(room, nation) {
     if (nation.riotLevel >= 6) {
       nation.inRiot = true;
       nation.riotTurns += 1;
-      nation.vm -= 15;
-      nation.sci -= 20;
       nation.dk = Math.round(nation.dk * 0.7);
-      addNews(room, `🔥 В стране ${nation.name} вспыхнул БУНТ! (Ход ${nation.riotTurns}/3)`);
+      addNews(room, `🔥 В стране ${nation.name} полыхает БУНТ! (Ход ${nation.riotTurns}/3)`);
       if (nation.riotTurns >= 3) {
         nation.alive = false;
-        addNews(room, `💀 ${nation.name} развалилась от бунта и выбыла из игры!`);
+        addNews(room, `💀 ${nation.name} развалилась от бунта!`);
       }
     }
   }
@@ -575,32 +649,18 @@ function processEndOfNationTurn(room, nation) {
 
 function getSanitizedRoomState(room, viewerSocketId) {
   const isHost = room.hostId === viewerSocketId;
-  const viewerPlayer = room.players[viewerSocketId];
-  const viewerCountryId = viewerPlayer?.countryId;
+  const viewerCountryId = room.players[viewerSocketId]?.countryId;
+  const currentMap = MAPS[room.maxPlayers].find(m => m.id === room.selectedMapId) || MAPS[room.maxPlayers][0];
 
   const nationsPublic = {};
   for (const [id, n] of Object.entries(room.nations)) {
-    const canSeeSecret = isHost || id === viewerCountryId;
+    const canSee = isHost || id === viewerCountryId;
     nationsPublic[id] = {
-      id: n.id,
-      name: n.name,
-      color: n.color,
-      ownerId: n.ownerId,
-      ownerName: n.ownerName,
-      ownerAvatar: n.ownerAvatar,
-      alive: n.alive,
-      riotLevel: n.riotLevel,
-      inRiot: n.inRiot,
-      wars: n.wars,
-      allianceId: n.allianceId,
-      restrictions: n.restrictions,
-      bonusText: n.bonusText,
-      malusText: n.malusText,
-      dk: canSeeSecret ? n.dk : '???',
-      vm: canSeeSecret ? n.vm : '???',
-      sci: canSeeSecret ? n.sci : '???',
-      dip: canSeeSecret ? n.dip : '???',
-      costs: canSeeSecret ? { sci: n.sciCost, mil: n.milCost, dip: n.dipCost, city: n.cityBuildCost } : null
+      ...n,
+      dk: canSee ? n.dk : '???',
+      vm: canSee ? n.vm : '???',
+      sci: canSee ? n.sci : '???',
+      dip: canSee ? n.dip : '???'
     };
   }
 
@@ -611,10 +671,12 @@ function getSanitizedRoomState(room, viewerSocketId) {
     turnMode: room.turnMode,
     status: room.status,
     selectedMapId: room.selectedMapId,
+    mapTheme: currentMap.theme,
     availableMaps: MAPS[room.maxPlayers],
     players: room.players,
     nations: nationsPublic,
     regions: room.regions,
+    alliances: room.alliances,
     allCountries: COUNTRIES,
     unitsDef: UNITS,
     turnOrder: room.turnOrder,
@@ -631,6 +693,4 @@ function broadcastRoomState(room) {
 }
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`Dead Battle Modern server running on port ${PORT}`);
-});
+server.listen(PORT, () => console.log(`Dead Battle server on ${PORT}`));
