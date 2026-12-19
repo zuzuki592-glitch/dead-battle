@@ -64,57 +64,100 @@ function generateRoomId() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
-// Генерация географических координат и полигонов для SVG-карты
+// Генерация реалистичных стыкующихся континентов и островов с общими границами
 function generateRegionsForMap(mapObj) {
   const regions = {};
   const countryIds = mapObj.countries;
   const count = countryIds.length;
   const cols = count <= 6 ? 3 : 4;
-  const cellW = 280;
-  const cellH = 210;
+  const rows = Math.ceil(count / cols);
+  const stepX = 240;
+  const stepY = 190;
+  const startX = 110;
+  const startY = 85;
 
+  // Создаём единую сетку вершин (каждая внутренняя точка сдвинута, чтобы границы были живыми и общими)
+  const gridCols = cols * 2;
+  const gridRows = rows * 2;
+  const seedOffset = mapObj.theme === 'archipelago' ? 19 : (mapObj.theme === 'ring' ? 31 : 7);
+
+  const pts = [];
+  for (let gy = 0; gy <= gridRows; gy++) {
+    pts[gy] = [];
+    for (let gx = 0; gx <= gridCols; gx++) {
+      // Искажаем координаты по синусоиде для эффекта реальной береговой линии и границ
+      const jitterX = Math.sin(gx * 2.1 + gy * 1.7 + seedOffset) * 24 + Math.cos(gy * 3.1) * 10;
+      const jitterY = Math.cos(gx * 1.9 + gy * 2.3 + seedOffset) * 20 + Math.sin(gx * 2.7) * 10;
+
+      // Для карт типа "кольцо" или "архипелаг" слегка раздвигаем центральные зоны под внутреннее море
+      let seaGapX = 0;
+      let seaGapY = 0;
+      if (mapObj.theme === 'archipelago' && gx % 2 === 0 && gx > 0 && gx < gridCols) {
+        seaGapX = (gx < gridCols / 2 ? -12 : 12);
+      }
+
+      pts[gy][gx] = {
+        x: Math.round(startX + gx * (stepX / 2) + jitterX + seaGapX),
+        y: Math.round(startY + gy * (stepY / 2) + jitterY + seaGapY)
+      };
+    }
+  }
+
+  // Строим 4 плотно прилегающих друг к другу региона для каждой страны
   countryIds.forEach((cId, idx) => {
     const col = idx % cols;
     const row = Math.floor(idx / cols);
-    const baseX = 40 + col * cellW + (mapObj.theme === 'archipelago' ? (row % 2) * 20 : 0);
-    const baseY = 40 + row * cellH;
+    const baseGx = col * 2;
+    const baseGy = row * 2;
 
-    // Делим каждую страну на 4 смежных региона с живыми ломаными границами
-    const subPolys = [
-      `${baseX},${baseY} ${baseX + 125},${baseY + 8} ${baseX + 115},${baseY + 88} ${baseX + 6},${baseY + 82}`,
-      `${baseX + 125},${baseY + 8} ${baseX + 245},${baseY} ${baseX + 238},${baseY + 85} ${baseX + 115},${baseY + 88}`,
-      `${baseX + 6},${baseY + 82} ${baseX + 115},${baseY + 88} ${baseX + 122},${baseY + 172} ${baseX},${baseY + 165}`,
-      `${baseX + 115},${baseY + 88} ${baseX + 238},${baseY + 85} ${baseX + 246},${baseY + 168} ${baseX + 122},${baseY + 172}`
+    const regOffsets = [
+      { dx: 0, dy: 0, name: 'Столичный округ' },
+      { dx: 1, dy: 0, name: 'Восточный край' },
+      { dx: 0, dy: 1, name: 'Речная долина' },
+      { dx: 1, dy: 1, name: 'Южный рубеж' }
     ];
 
-    const centers = [
-      { x: baseX + 62, y: baseY + 46 },
-      { x: baseX + 180, y: baseY + 46 },
-      { x: baseX + 62, y: baseY + 128 },
-      { x: baseX + 180, y: baseY + 128 }
-    ];
+    regOffsets.forEach((off, r) => {
+      const gx = baseGx + off.dx;
+      const gy = baseGy + off.dy;
 
-    for (let r = 0; r < 4; r++) {
+      const p1 = pts[gy][gx];
+      const p2 = pts[gy][gx + 1];
+      const p3 = pts[gy + 1][gx + 1];
+      const p4 = pts[gy + 1][gx];
+
+      // Добавляем промежуточные изломы на сторонах полигона для естественного контура
+      const midTop = { x: Math.round((p1.x + p2.x) / 2), y: Math.round((p1.y + p2.y) / 2 + Math.sin(gx + gy + seedOffset) * 8) };
+      const midRight = { x: Math.round((p2.x + p3.x) / 2 + Math.cos(gx + gy + seedOffset) * 8), y: Math.round((p2.y + p3.y) / 2) };
+      const midBot = { x: Math.round((p3.x + p4.x) / 2), y: Math.round((p3.y + p4.y) / 2 + Math.sin(gx + gy + 1 + seedOffset) * 8) };
+      const midLeft = { x: Math.round((p4.x + p1.x) / 2 + Math.cos(gx - 1 + gy + seedOffset) * 8), y: Math.round((p4.y + p1.y) / 2) };
+
+      const polyStr = `${p1.x},${p1.y} ${midTop.x},${midTop.y} ${p2.x},${p2.y} ${midRight.x},${midRight.y} ${p3.x},${p3.y} ${midBot.x},${midBot.y} ${p4.x},${p4.y} ${midLeft.x},${midLeft.y}`;
+      const cx = Math.round((p1.x + p2.x + p3.x + p4.x) / 4);
+      const cy = Math.round((p1.y + p2.y + p3.y + p4.y) / 4);
+
       const regId = `${cId}_r${r}`;
       regions[regId] = {
         id: regId,
-        name: r === 0 ? 'Столичный округ' : (r === 1 ? 'Северный край' : (r === 2 ? 'Речная долина' : 'Южный рубеж')),
+        name: off.name,
         ownerCountryId: cId,
         initialCapitalOf: r === 0 ? cId : null,
         hasCity: r === 0 || r === 1,
         hasRiver: r === 2,
         fortification: false,
         pvoCount: 0,
-        polygon: subPolys[r],
-        cx: centers[r].x,
-        cy: centers[r].y,
+        polygon: polyStr,
+        cx,
+        cy,
         buildings: { factories: r === 0 ? 1 : 0, hospitals: 0, labs: 0, academies: 0, silos: 0 },
         army: r === 0 ? { rifle: 4, mg: 2, rpg: 1, tank: 1 } : { rifle: 2, mg: 1 }
       };
-    }
+    });
   });
+
   return regions;
 }
+
 function createInitialNationState(countryDef, ownerId, ownerName, ownerAvatar) {
   return {
     ...countryDef,
