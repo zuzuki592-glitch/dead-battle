@@ -405,3 +405,21 @@ socket.on('private_message_sent', (data) => {
 
 socket.on('error_msg', (text) => alert(text));
 socket.on('kicked', () => { alert('Хост исключил вас.'); window.location.href = '/'; });
+const bgMusic = document.getElementById('bg-music');
+const btnMusic = document.getElementById('btn-music');
+let musicPlaying = false;
+if (bgMusic && btnMusic) {
+  bgMusic.volume = 0.35;
+  btnMusic.onclick = () => {
+    if (musicPlaying) {
+      bgMusic.pause();
+      musicPlaying = false;
+      btnMusic.textContent = '🔇 Музыка: ВЫКЛ';
+    } else {
+      bgMusic.play().then(() => {
+        musicPlaying = true;
+        btnMusic.textContent = '🔊 Музыка: ВКЛ';
+      }).catch(() => alert('Нажмите на кнопку ещё раз, чтобы включить звук'));
+    }
+  };
+}
